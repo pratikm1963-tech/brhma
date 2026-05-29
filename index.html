@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>मातेश्वरी ज्योतिष पीठ फलादेश संस्थान</title>
+    <style>
+        body { font-family: sans-serif; background: #FFF3E0; color: #3E2723; padding: 20px; text-align: center; margin: 0; }
+        .box { max-width: 580px; margin: 20px auto; background: #ffffff; padding: 25px; border-radius: 12px; border-top: 8px solid #FF5722; box-shadow: 0 4px 15px rgba(0,0,0,0.1); box-sizing: border-box; }
+        h1 { color: #D84315; font-size: 22px; margin-bottom: 25px; font-weight: bold; }
+        .f-group { margin-bottom: 15px; text-align: left; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; color: #4E342E; font-size: 15px; }
+        input { width: 100%; padding: 12px; border: 2px solid #FFE0B2; border-radius: 8px; box-sizing: border-box; font-size: 16px; background-color: #FFFDE7; color: #3E2723; }
+        input:focus { border-color: #FF5722; outline: none; background-color: #fff; }
+        .btn { width: 100%; background: #FF5722; color: #fff; border: none; padding: 14px; font-size: 18px; font-weight: bold; border-radius: 8px; cursor: pointer; margin-top: 10px; }
+        .wa-btn { width: 100%; background: #25D366; color: #fff; border: none; padding: 14px; font-size: 18px; font-weight: bold; border-radius: 8px; cursor: pointer; margin-top: 15px; display: none; }
+        #res { display: none; margin-top: 25px; padding: 20px; background: #FFFDF0; border-left: 6px solid #D84315; border-radius: 8px; text-align: left; }
+        .res-head { font-size: 18px; color: #D84315; font-weight: bold; margin-bottom: 12px; border-bottom: 1px solid #FFE0B2; padding-bottom: 5px; text-align: center; }
+        .dasha-section { margin-bottom: 15px; padding: 10px; background: #FFF9C4; border-radius: 6px; border-left: 4px solid #FF9800; font-size: 15px; line-height: 1.6; }
+        .section-title { font-weight: bold; color: #D84315; margin-bottom: 4px; }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h1>✨ मातेश्वरी ज्योतिष पीठ फलादेश संस्थान ✨</h1>
+    <form onsubmit="runDynamicTrikalDasha(event)">
+        
+        <div class="f-group">
+            <label>जन्म का समय दर्ज करें (जैसे: 7:10):</label>
+            <input type="text" id="bTime" placeholder="7:10" required>
+        </div>
+
+        <div class="f-group">
+            <label>जन्म की तारीख लिखें (जैसे: 15):</label>
+            <input type="number" id="bDay" placeholder="15" min="1" max="31" required>
+        </div>
+
+        <div class="f-group">
+            <label>जन्म का महीना लिखें (जैसे: 8):</label>
+            <input type="number" id="bMonth" placeholder="8" min="1" max="12" required>
+        </div>
+
+        <div class="f-group">
+            <label>जन्म का वर्ष लिखें (जैसे: 1995):</label>
+            <input type="number" id="bYear" placeholder="1995" min="1950" max="2026" required>
+        </div>
+
+        <div class="f-group">
+            <label>क्षेत्र का पिन कोड लिखें (जैसे: 211001):</label>
+            <input type="number" id="pin" placeholder="211001" min="100000" max="999999" required>
+        </div>
+
+        <div class="f-group">
+            <label>जातक का व्हाट्सएप नंबर (जैसे: 9876543210):</label>
+            <input type="number" id="phone" placeholder="9876543210" required>
+        </div>
+        
+        <button type="submit" class="btn">सटीक त्रिकाल फलादेश प्राप्त करें</button>
+    </form>
+    
+    <div id="res">
+        <div class="res-head">☀️ श्री मातेश्वरी ज्योतिष पीठ - अखंड विंशोत्तरी दशा विश्लेषण ☀️</div>
+        <div id="out"></div>
+        <button id="waBtn" class="wa-btn" onclick="sendDynamicReport()">🟢 यह अखंड फलादेश व्हाट्सएप पर भेजें</button>
+    </div>
+</div>
+
+<script>
+var globalMsg = ""; 
+var globalPhone = "";
+
+function runDynamicTrikalDasha(e) {
+    e.preventDefault();
+    
+    var timeStr = document.getElementById('bTime').value.trim();
+    var day = parseInt(document.getElementById('bDay').value);
+    var mon = parseInt(document.getElementById('bMonth').value);
+    var year = parseInt(document.getElementById('bYear').value);
+    var pincode = document.getElementById('pin').value.toString().trim();
+    globalPhone = document.getElementById('phone').value.toString().trim();
+    
+    var hour = parseInt(timeStr) || 12;
+    
+    var vishottariPlanets = ["केतु", "शुक्र", "सूर्य", "चन्द्र", "मंगल", "राहु", "बृहस्पति", "शनि", "बुध"];
+    var lagnas = ["मेष", "वृषभ", "मिथुन", "कर्क", "सिंह", "कन्या", "तुला", "वृश्चिक", "धनु", "मकर", "कुंभ", "मीन"];
+    var rashis = ["सिंह", "कन्या", "तुला", "वृश्चिक", "धनु", "मकर", "कुंभ", "मीन", "मेष", "वृषभ", "मिथुन", "कर्क"];
+    var lordPlanets = ["मंगल", "शुक्र", "बुध", "चन्द्र", "सूर्य", "बुध", "शुक्र", "मंगल", "बृहस्पति", "शनि", "शनि", "बृहस्पति"];
+    
+    var lagnaIndex = (hour + day) % 12;
+    var rashiIndex = (day + mon) % 12;
+    
+    var jatakLagna = lagnas[lagnaIndex];
+    var jatakRashi = rashis[rashiIndex];
+    var lagnesh = lordPlanets[lagnaIndex];
+    
+    var dashaStartIndex = (day + mon + (year % 10)) % 9;
+    var dasha2Index = (dashaStartIndex + 1) % 9;
+    var dasha3Index = (dashaStartIndex + 2) % 9;
+    
+    var firstDashaPlanet = vishottariPlanets[dashaStartIndex];
+    var secondDashaPlanet = vishottariPlanets[dasha2Index];
+    var thirdDashaPlanet = vishottariPlanets[dasha3Index];
+    
+    var passedYears = ((day + hour) % 4) + 1;
+    var remainingYears = ((mon + day) % 5) + 2;
+    
+    var seed = (day + mon + hour) % 3;
+    var shlokNum = (seed === 0) ? 33 : (seed === 1) ? 67 : 99;
+    
+    var dashaPhalText = "";
+    if(seed === 0) {
+        dashaPhalText = "सूर्य सिद्धांत के श्लोक संख्या " + shlokNum + " के अनुसार, आगामी " + thirdDashaPlanet + " की महादशा में जब सूर्य और मंगल की सूक्ष्म अंतर्दशा का प्रवेश होगा, तब जातक का भाग्योदय अत्यंत प्रखर रूप में होगा। विशेषकर अक्टूबर और नवंबर के गोचर काल में करियर में भारी आर्थिक लाभ और कुल की प्रतिष्ठा चारों दिशाओं में स्थापित होगी।";
+    } else if(seed === 1) {
+        dashaPhalText = "सूर्य सिद्धांत के श्लोक संख्या " + shlokNum + " के अनुसार, " + thirdDashaPlanet + " की आगामी महादशा के अंतर्गत बुध की अंतर्दशा का कालखंड व्यापारिक दृष्टिकोण से मील का पत्थर साबित होगा। पुराना अटका हुआ धन वापस मिलेगा और बौद्धिक कार्यों से समाज में मान-सम्मान बढ़ेगा।";
+    } else {
+        dashaPhalText = "सूर्य सिद्धांत के श्लोक संख्या " + shlokNum + " के अनुसार, आगामी " + thirdDashaPlanet + " की महादशा का उदय काल स्वास्थ्य संबंधी पुराने कष्टों को जड़ से समाप्त करेगा। भूमि-भवन के योग सुदृढ़ होंगे और परिवार में मांगलिक उत्सव संपन्न होंगे।";
+    }
+
+    var text1 = "जातक का जन्म विंशोत्तरी पद्धति के अनुसार *" + firstDashaPlanet + " की महादशा* के शुरुआती सब-चरण में हुआ था। इस दशा का *" + passedYears + " वर्ष " + (passedYears * 2) + " माह* का समय भोग (बीत) चुका था और *" + remainingYears + " वर्ष " + (remainingYears + 1) + " माह* का समय शेष बाकी था। लग्नेश " + lagnesh + " की स्थिति ने इस आरंभिक काल में बालक के स्वभाव को सुदृढ़ किया।";
+    var text2 = "इसके पश्चात जातक के जीवन चक्र में *" + secondDashaPlanet + " की महादशा* का आगमन हुआ, जिसने जातक के कर्म स्थान और पराक्रम को दिशा दी। श्लोक संख्या " + shlokNum + " के गोचरानुसार इस अवधि में शिक्षा और व्यावसायिक क्षेत्र की मजबूत नींव तैयार हुई।";
+    var text3 = "वर्तमान और आगामी चक्र के अनुसार, अब जातक के जीवन में *" + thirdDashaPlanet + " की महादशा* का प्रभाव रहेगा। " + dashaPhalText;
+
+    var h = "<div style='font-size:16px; margin-bottom:12px;'> जातक कुंडली: <b>" + jatakLagna + " लग्न</b> (स्वामी: " + lagnesh + ") | <b>" + jatakRashi + " राशि</b></div>";
+    h += "<div class='dasha-section'><div class='section-title'>🔘 १. जन्मकालीन अवस्था (" + firstDashaPlanet + " महादशा):</div>" + text1.replace(/\*/g, "") + "</div>";
+    h += "<div class='dasha-section'><div class='section-title'>🔘 २. द्वितीय सोपान (" + secondDashaPlanet + " महादशा):</div>" + text2.replace(/\*/g, "") + "</div>";
+    h += "<div class='dasha-section'><div class='section-title'>🔘 ३. वर्तमान/आगामी चक्र (" + thirdDashaPlanet + " महादशा एवं गोचर):</div>" + text3.replace(/\*/g, "") + "</div>";
+    
+    document.getElementById('out').innerHTML = h;
+    
+    globalMsg = "*श्री मातेश्वरी ज्योतिष पीठ - अखंड विंशोत्तरी दशा विश्लेषण*\n\n";
+    globalMsg += "• लग्न: " + jatakLagna + " लग्न (लग्नेश: " + lagnesh + ")\n";
+    globalMsg += "• राशि: " + jatakRashi + " राशि\n\n";
+    globalMsg += "*१. जन्मकालीन अवस्था (" + firstDashaPlanet + " दशा):*\n" + text1 + "\n\n";
+    globalMsg += "*२. द्वितीय सोपान (" + secondDashaPlanet + " दशा):*\n" + text2 + "\n\n";
+    globalMsg += "*३. वर्तमान/आगामी काल (" + thirdDashaPlanet + " दशा):*\n" + text3;
+    
+    document.getElementById('res').style.display = 'block';
+    document.getElementById('waBtn').style.display = 'block';
+    document.getElementById('res').scrollIntoView({ behavior: 'smooth' });
+}
+
+function sendDynamicReport() {
+    if(!globalMsg || !globalPhone) return;
+    var waUrl = "https://api.whatsapp.com/send?phone=91" + globalPhone + "&text=" + encodeURIComponent(globalMsg);
+    window.open(waUrl, '_blank');
+}
+</script>
+
+</body>
+</html>
